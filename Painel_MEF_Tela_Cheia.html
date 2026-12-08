@@ -1,1 +1,60 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#061c38"><meta name="mobile-web-app-capable" content="yes"><title>Calendário Digital MEF · Tela cheia</title><link rel="manifest" href="./manifest-painel-mef.json"><link rel="icon" type="image/png" sizes="192x192" href="./mef-icone-192.png"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020d29}iframe{display:block;border:0;width:100vw;height:100vh;height:100dvh;position:fixed;inset:0;background:#020d29}</style></head><body><iframe src="./Painel_MEF_Versao_Refinada.html" title="Calendário Digital MEF" allowfullscreen></iframe></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061c38">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Calendário Digital MEF · Tela cheia</title>
+<link rel="manifest" href="./manifest-painel-mef.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./mef-icone-192.png">
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020d29}
+iframe{display:block;border:0;width:100vw;height:100vh;height:100dvh;position:fixed;inset:0;background:#020d29}
+#fullScreenBtn{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid #e9c876;border-radius:18px;background:#08294e;color:#fff;font:800 clamp(19px,3vw,32px) Arial,Helvetica,sans-serif;padding:21px 29px;box-shadow:0 8px 38px #000b,0 0 0 999vmax #03142b44;cursor:pointer;touch-action:manipulation;white-space:normal;max-width:90vw;min-height:70px;text-align:center}
+#fullScreenBtn:focus-visible{outline:3px solid #fff}
+#fullScreenBtn[hidden],#fullScreenTip[hidden]{display:none}
+#fullScreenTip{position:fixed;z-index:101;left:50%;top:calc(50% + 65px);transform:translateX(-50%);max-width:90vw;text-align:center;color:white;font:600 14px Arial,Helvetica,sans-serif;background:#0d2849;padding:9px;border-radius:9px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<iframe src="./Painel_MEF_Versao_Refinada.html" title="Calendário Digital MEF" allow="fullscreen" allowfullscreen></iframe>
+<button id="fullScreenBtn" type="button">⛶ TOCAR PARA TELA CHEIA</button>
+<p id="fullScreenTip" hidden aria-live="polite"></p>
+<script>
+(function(){
+  const btn=document.getElementById('fullScreenBtn');
+  const tip=document.getElementById('fullScreenTip');
+  function sync(){
+    const installed=window.matchMedia('(display-mode: fullscreen)').matches||
+      window.matchMedia('(display-mode: standalone)').matches;
+    btn.hidden=!!document.fullscreenElement||installed;
+    if(btn.hidden){tip.hidden=true;}
+  }
+  btn.addEventListener('click',async function(){
+    tip.hidden=true;
+    const root=document.documentElement;
+    try{
+      if(typeof root.requestFullscreen==='function'){
+        await root.requestFullscreen({navigationUI:'hide'});
+      }else if(typeof root.webkitRequestFullscreen==='function'){
+        await root.webkitRequestFullscreen();
+      }else{
+        throw new Error('Sem suporte ao modo de tela cheia neste navegador');
+      }
+      sync();
+    }catch(err){
+      tip.textContent='O Chrome não permitiu a tela cheia. Abra esta página diretamente no Chrome e toque novamente.';
+      tip.hidden=false;
+      btn.hidden=false;
+      console.warn('Tela cheia indisponível:',err);
+    }
+  });
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+  sync();
+})();
+</script>
+</body>
+</html>
